@@ -302,7 +302,7 @@ export interface ContinuityReportRecord {
 }
 
 export interface StorageStatusInfo {
-  provider: "local-filesystem" | "tmp-ephemeral";
+  provider: "local-filesystem" | "tmp-ephemeral" | "supabase";
   persistentAcrossRestarts: boolean;
   note: string;
 }
