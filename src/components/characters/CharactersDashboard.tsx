@@ -163,13 +163,13 @@ export function CharactersDashboard() {
                     className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111117] shadow-lg shadow-black/25 transition-all hover:border-[#8B5CF6]/45"
                   >
                     {/* Reference Thumbnail or Empty State */}
-                    <div className="relative h-48 w-full overflow-hidden border-b border-white/[0.06] bg-[#09090D]">
+                    <div className="relative flex h-48 w-full items-center justify-center overflow-hidden border-b border-white/[0.06] bg-[#09090D] p-2">
                       {character.referenceImageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={character.referenceImageUrl}
                           alt={`${character.name} visual reference`}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          className="block h-auto max-h-full w-auto max-w-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
                         />
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center px-4 text-center">

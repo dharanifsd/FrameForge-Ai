@@ -170,7 +170,7 @@ export function OverviewDashboard() {
                             <img
                               src={character.referenceImageUrl}
                               alt={`${character.name} reference`}
-                              className="h-11 w-11 shrink-0 rounded-lg border border-white/10 object-cover"
+                              className="h-11 w-11 shrink-0 rounded-lg border border-white/10 bg-[#09090D] p-0.5 object-contain"
                             />
                           ) : (
                             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#09090D] text-zinc-500">

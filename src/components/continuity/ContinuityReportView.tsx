@@ -11,6 +11,7 @@ import {
   EyeOff,
   HelpCircle,
   Info,
+  Maximize2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import type {
   ContinuityCategoryKey,
   ContinuityCategoryStatus,
@@ -132,21 +134,53 @@ function SafeFrameImage({
   alt,
   className,
   fallbackText,
+  onExpand,
 }: {
   src?: string;
   alt: string;
   className: string;
   fallbackText: string;
+  onExpand?: () => void;
 }) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center rounded-lg border border-dashed border-white/10 p-4 text-center text-xs text-zinc-500 ${className}`}
+        className={`flex min-h-[180px] w-full flex-col items-center justify-center rounded-lg border border-dashed border-white/10 bg-[#111117] p-4 text-center text-xs text-zinc-500 ${className}`}
       >
         <EyeOff className="h-5 w-5" aria-hidden="true" />
         <span className="mt-2">{fallbackText}</span>
+      </div>
+    );
+  }
+
+  if (onExpand) {
+    return (
+      <div className="relative flex w-full items-center justify-center rounded-lg border border-white/[0.06] bg-[#111117] p-2">
+        <button
+          type="button"
+          onClick={onExpand}
+          aria-label={`Inspect full ${alt}`}
+          className="flex w-full cursor-zoom-in items-center justify-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt={alt}
+            onError={() => setFailed(true)}
+            className={className}
+          />
+        </button>
+        <button
+          type="button"
+          onClick={onExpand}
+          aria-label={`Expand ${alt}`}
+          className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-md border border-white/15 bg-[#09090D]/85 px-1.5 py-0.5 text-[10px] font-medium text-zinc-200 hover:border-[#8B5CF6]/50 hover:text-white"
+        >
+          <Maximize2 className="h-2.5 w-2.5 text-[#A78BFA]" aria-hidden="true" />
+          <span>Expand</span>
+        </button>
       </div>
     );
   }
@@ -207,6 +241,11 @@ export function ContinuityReportView({
   const [copiedKey, setCopiedKey] = useState<
     "correction" | "prompt" | "report" | null
   >(null);
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    title: string;
+  } | null>(null);
 
   const toggleCategory = (key: ContinuityCategoryKey) => {
     setExpandedCategories((prev) => {
@@ -385,7 +424,17 @@ export function ContinuityReportView({
             <SafeFrameImage
               src={report.canonicalReferenceImageUrl}
               alt={`Canonical reference for ${report.characterName}`}
-              className="aspect-[4/3] w-full rounded-lg object-cover"
+              className="block h-auto max-h-[420px] w-auto max-w-full rounded object-contain object-center"
+              onExpand={
+                report.canonicalReferenceImageUrl
+                  ? () =>
+                      setLightboxImage({
+                        src: report.canonicalReferenceImageUrl!,
+                        alt: `Canonical reference for ${report.characterName}`,
+                        title: `Canonical Reference (${report.characterName})`,
+                      })
+                  : undefined
+              }
               fallbackText={
                 report.canonicalReferenceImageUrl
                   ? "Original canonical reference file is unavailable"
@@ -398,7 +447,7 @@ export function ContinuityReportView({
                 <SafeFrameImage
                   src={report.environmentReferenceImageUrl}
                   alt="Environment reference"
-                  className="h-10 w-14 rounded object-cover"
+                  className="h-12 w-16 shrink-0 rounded bg-[#09090D] p-0.5 object-contain"
                   fallbackText="Env unavailable"
                 />
                 <span className="text-[11px] text-zinc-400">
@@ -418,7 +467,14 @@ export function ContinuityReportView({
             <SafeFrameImage
               src={report.generatedFrameImageUrl}
               alt={`Generated frame for Shot ${report.shotNumber}`}
-              className="aspect-[4/3] w-full rounded-lg object-cover"
+              className="block h-auto max-h-[420px] w-auto max-w-full rounded object-contain object-center"
+              onExpand={() =>
+                setLightboxImage({
+                  src: report.generatedFrameImageUrl,
+                  alt: `Generated frame for Shot ${report.shotNumber}`,
+                  title: `Generated Frame (${sceneLabel} · Shot ${report.shotNumber})`,
+                })
+              }
               fallbackText="Original generated frame file is unavailable"
             />
           </div>
@@ -771,6 +827,15 @@ export function ContinuityReportView({
           )}
         </Card>
       )}
+
+      <ImageLightbox
+        isOpen={Boolean(lightboxImage)}
+        src={lightboxImage?.src ?? null}
+        alt={lightboxImage?.alt ?? "Audit frame preview"}
+        title={lightboxImage?.title}
+        subtitle="Uncropped original image"
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 }

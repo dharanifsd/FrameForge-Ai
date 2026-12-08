@@ -8,14 +8,16 @@ An AI-powered film pre-production and visual continuity workspace built with Nex
 
 ## Live Demo
 
-- **Repository:** [https://github.com/dharanifsd/FrameForge-Ai](https://github.com/dharanifsd/FrameForge-Ai)
-- **Live Demo URL:** Not yet publicly deployed (verified locally against live Gemini APIs and a connected Supabase project; see [Vercel Deployment](#vercel-deployment) below).
+- **Live Application:** [https://frame-forge-ai-delta.vercel.app/](https://frame-forge-ai-delta.vercel.app/)
+- **GitHub Repository:** [https://github.com/dharanifsd/FrameForge-Ai](https://github.com/dharanifsd/FrameForge-Ai)
+
+> **Current Production Persistence Note:** A live check of `https://frame-forge-ai-delta.vercel.app/overview` (`GET /api/project`) currently returns `storage.provider: "tmp-ephemeral"` (`persistentAcrossRestarts: false`), indicating the Vercel environment is awaiting `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (plus a redeploy) to activate cloud PostgreSQL & Storage persistence. Local end-to-end verification against a live Supabase project (`storage.provider: "supabase"`) has already passed (see [Testing and Verification](#testing-and-verification)).
 
 ---
 
 ## About FrameForge AI
 
-Independent filmmakers and AI directors often juggle disconnected scripts, image generators, and manual notes—leading to character appearance drift, inconsistent wardrobe props, and conflicting scene lighting across shots. FrameForge AI consolidates script analysis, canonical character identity locking, shot-by-shot prompt engineering, and visual quality control into one persistent production hub backed by Supabase PostgreSQL and private Supabase Storage.
+Independent filmmakers and AI directors often juggle disconnected scripts, image generators, and manual notes—leading to character appearance drift, inconsistent wardrobe props, and conflicting scene lighting across shots. FrameForge AI consolidates script analysis, canonical character identity locking, shot-by-shot prompt engineering, and visual quality control into one unified workspace backed by a pluggable persistence layer supporting Supabase PostgreSQL and private Supabase Storage.
 
 ## Problem Statement
 
@@ -26,7 +28,7 @@ Independent filmmakers and AI directors often juggle disconnected scripts, image
 
 ## Solution
 
-FrameForge AI connects four sequential production modules inside one unified Next.js workspace:
+FrameForge AI connects four sequential production modules inside one Next.js App Router workspace:
 
 1. **Screenplay Intelligence (`/`):** Parses screenplay text into chronological scenes, locations, preliminary shot breakdowns, and strictly script-grounded character attributes.
 2. **Character Intelligence (`/characters`, `/characters/[id]`):** Pairs uploaded character reference sheets (via multimodal Gemini Vision) with screenplay data and automatic script-vs-reference reconciliation so directors can confirm canonical visual profiles.
@@ -42,7 +44,7 @@ FrameForge AI connects four sequential production modules inside one unified Nex
 - **Canonical Character Lock:** Extracts observable facial features, hair, eyes, skin lighting/tone, clothing, accessories, and silhouette via Gemini Vision, reconciles script vs. visual traits (`ReconciliationPanel`), supports manual edits, and tracks `pending` -> `analyzed` -> `confirmed` states.
 - **Visual Style & Environment Controls:** Project-wide realism, aspect ratio, color palette, lighting style, and camera look settings alongside per-location environment profiles and uploaded architectural reference plates.
 - **Continuity-Aware Storyboard Editor:** Full-scene generation and neighbor-aware single-shot regeneration (`previousShot` / `nextShot`), persistent manual prompt editing (`userEdited: true`), and `409 CONFIRM_OVERWRITE` safeguards.
-- **Multimodal Continuity Guardian:** Evaluates `character_appearance`, `clothing`, `accessories`, `environment`, `lighting`, and `shot_continuity`; avoids false failures on cropped/occluded attributes (`not_assessable`); produces targeted `Correction-Only Prompt` + `Complete Corrected Image Prompt` outputs; and blocks deletion of assets referenced by historical audits (`trg_prevent_referenced_image_delete` and `deleteImageIfUnreferenced`).
+- **Multimodal Continuity Guardian:** Evaluates `character_appearance`, `clothing`, `accessories`, `environment`, `lighting`, and `shot_continuity`; avoids false failures on cropped/occluded attributes (`not_assessable`); produces targeted `Correction-Only Prompt` + `Complete Corrected Image Prompt` outputs; and protects assets referenced by historical audits (`trg_prevent_referenced_image_delete` and `deleteImageIfUnreferenced`).
 
 ---
 
@@ -55,6 +57,18 @@ FrameForge AI connects four sequential production modules inside one unified Nex
 
 ---
 
+## Application Preview
+
+No static screenshot image files are currently committed in `public/` or `docs/`. Before final hackathon judging, capture and commit screenshots under `docs/screenshots/` (and embed them here) showing:
+
+1. **Screenplay Intelligence (`/`):** Input script alongside extracted scenes, characters, and preliminary shots.
+2. **Character Intelligence (`/characters/[id]`):** Uploaded canonical portrait with Gemini Vision extraction, script-vs-reference reconciliation table, and `Confirmed` status badge.
+3. **Cinematic Storyboard Engine (`/storyboard`):** Generated scene shots displaying Start/End frame continuity, editable image/video prompts, and style/environment settings.
+4. **Continuity Guardian (`/continuity`):** Side-by-side canonical vs. generated frame comparison, attribute-level discrepancy breakdown, `Correction-Only Prompt`, and Audit History rail.
+5. **Studio Overview (`/overview`):** Active project metrics and **Persistence Status** confirming `"supabase"` in production.
+
+---
+
 ## Technology Stack
 
 | Layer | Technology | Version (`package.json`) | Purpose in Codebase |
@@ -63,7 +77,7 @@ FrameForge AI connects four sequential production modules inside one unified Nex
 | UI Library | React / React DOM | `19.3.1` | Client workspaces & `ProjectProvider` context |
 | Language | TypeScript | `^5` | End-to-end static typing (`src/types/film.ts`) |
 | Styling & Icons | Tailwind CSS, Lucide React | `4.3.3`, `^1.88.0` | Dark studio UI styling & iconography |
-| AI Integration | Google GenAI SDK (`@google/genai`) | `^3.8.0` | Structured JSON outputs & multimodal vision analysis |
+| AI Integration | Google GenAI SDK (`@google/genai`) | `^3.8.0` | Structured JSON outputs & multimodal vision analysis (`src/lib/gemini.ts`) |
 | Cloud Database | Supabase PostgreSQL (`@supabase/supabase-js`) | `^2.120.0` | Relational persistence for projects, cast, storyboards, audits, and asset metadata |
 | Cloud Object Storage | Supabase Storage (`@supabase/supabase-js`) | `^2.120.0` | Private bucket storage (`frameforge-assets`) for uploaded images |
 | Validation | Zod | `^4.6.7` | Request/response runtime schemas (`src/lib/schemas.ts`) |
@@ -73,7 +87,11 @@ FrameForge AI connects four sequential production modules inside one unified Nex
 
 ## System Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md) for detailed diagrams and migration notes.
+Additional project documentation:
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Pipeline architecture and Mermaid system diagram
+- [docs/SUPABASE_MIGRATION.md](docs/SUPABASE_MIGRATION.md) — Relational schema, bucket configuration, and deployment guide
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — 3–5 minute live hackathon walkthrough script
+- [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md) — Draft Devpost submission narrative
 
 ### Data & Storage Flow
 
@@ -87,7 +105,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SUPABASE_MIGRATION.md
   - Historical `continuity_reports` rows are upserted (`ON CONFLICT (id) DO NOTHING`) without overwriting older audit records, and `trg_prevent_referenced_image_delete` blocks deleting any `image_assets` row referenced by audits or active character/environment profiles.
 - **Image Assets & Stable URLs:**
   - Uploaded images are saved to the **private** Supabase Storage bucket (`frameforge-assets` under `projects/default-studio-project/<uuid>.<ext>`) alongside an `image_assets` metadata row.
-  - All database records store stable relative URLs (`/api/uploads/<uuid>`), streamed dynamically by [`GET /api/uploads/[id]`](src/app/api/uploads/%5Bid%5D/route.ts) using server credentials so private bucket objects stay inaccessible to anonymous public requests.
+  - All database records store stable relative URLs (`/api/uploads/<uuid>`), streamed dynamically by `GET /api/uploads/[id]` ([route handler](src/app/api/uploads/%5Bid%5D/route.ts)) using server credentials so private bucket objects stay inaccessible to anonymous public requests.
 
 ---
 
@@ -132,7 +150,7 @@ All application secrets and Supabase settings are strictly **server-side** envir
    ```bash
    cp .env.example .env.local
    ```
-   Fill in `GEMINI_API_KEY`, `GEMINI_MODEL`, and (if using cloud persistence locally) your Supabase variables from the table above.
+   Fill in `GEMINI_API_KEY`, `GEMINI_MODEL`, and (if using Supabase locally) your Supabase variables from the table above.
 4. **Run the development server:**
    ```bash
    npm run dev
@@ -160,7 +178,7 @@ All application secrets and Supabase settings are strictly **server-side** envir
 
 ## Vercel Deployment
 
-When Supabase PostgreSQL and private Supabase Storage are configured, all project records, storyboard shots, uploaded reference plates, and historical continuity audits persist across Vercel serverless deployments and cold starts.
+When Supabase PostgreSQL and private Supabase Storage are configured on Vercel, project records, storyboard shots, uploaded reference plates, and historical continuity audits persist across serverless deployments and cold starts.
 
 1. **Connect Repository:** Import `dharanifsd/FrameForge-Ai` in the [Vercel Dashboard](https://vercel.com/new) (Framework Preset: **Next.js**).
 2. **Set Environment Variables in Vercel (`Project Settings -> Environment Variables`):**
@@ -171,16 +189,17 @@ When Supabase PostgreSQL and private Supabase Storage are configured, all projec
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `SUPABASE_STORAGE_BUCKET` (`frameforge-assets`)
    - `FRAMEFORGE_STORAGE_PROVIDER` (`supabase`)
-3. **Production Behavior Notes:**
-   - Do **not** set `FRAMEFORGE_STORAGE_PROVIDER=local` on Vercel; if Supabase env vars are omitted and `auto` is active, Vercel falls back to ephemeral `/tmp/frameforge-data` storage across serverless instances.
+3. **Deploy & Activate Configuration:** Push commits or trigger a **Redeploy** in Vercel after saving environment variables so serverless functions pick up the Supabase credentials.
+4. **Production Behavior & Verification Checklist:**
+   - Do **not** set `FRAMEFORGE_STORAGE_PROVIDER=local` on Vercel; if `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY` is missing and `auto` is active, Vercel falls back to ephemeral `/tmp/frameforge-data`.
    - `next.config.ts` automatically skips local Windows `turbopackPluginRuntimeStrategy` experimental flags when `VERCEL` is present.
-4. **Deploy & Smoke Check:** Deploy to production/preview, open `/overview` to verify **Persistence Status** reports `Persisting project records in Supabase PostgreSQL and assets in private bucket "frameforge-assets"`, and verify image loading via `/api/uploads/[id]`.
+   - After redeploying, open `https://frame-forge-ai-delta.vercel.app/overview` and confirm **Persistence Status** reports `Persisting project records in Supabase PostgreSQL and assets in private bucket "frameforge-assets"`.
 
 ---
 
 ## Testing and Verification
 
-`package.json` exposes build/lint/migration scripts (no separate Jest/Vitest/Playwright unit suite is bundled yet):
+`package.json` exposes build/lint/migration scripts (no separate Jest/Vitest/Playwright test runner is bundled in the repository):
 
 ```bash
 npx tsc --noEmit       # Static TypeScript verification
@@ -190,12 +209,20 @@ npm run start          # Run production build locally
 npm run migrate:supabase
 ```
 
-Verified locally against a live connected Supabase project (`NODE_ENV=production` via `next build && next start`) across screenplay creation, reference portrait upload/confirmation, environment + storyboard generation, dual continuity audits, historical image delete blocking (`deleted: false`), unreferenced asset cleanup (`deleted: true`), private bucket public-URL denial (`HTTP 400`), hard browser refresh, and an isolated second browser origin (`127.0.0.1` vs `localhost`).
+### Verification Scope
+
+- **Local Production-Build Verification (Completed):**
+  - `npx tsc --noEmit`, `npm run lint`, and `npm run build` (`19/19` static/partial routes + `14` API routes) passed cleanly with zero errors.
+  - Executed end-to-end against `npx next start` (`NODE_ENV=production`) connected to live Google Gemini (`gemini-3.5-flash-lite`) and Supabase PostgreSQL + Storage (`storage.provider: "supabase"`): screenplay creation, portrait upload/confirmation, environment + storyboard generation, dual continuity audits, historical image delete blocking (`deleted: false`), unreferenced asset deletion (`deleted: true`), private bucket public-URL denial (`HTTP 400`), hard browser refresh persistence, and isolated two-origin browser session verification (`127.0.0.1` vs `localhost`).
+- **Live Vercel Verification (`https://frame-forge-ai-delta.vercel.app/`):**
+  - Confirmed `GET /overview` and `GET /api/project` return HTTP `200` with zero console errors or HTTP `>= 400` responses.
+  - Observed live `/api/project` currently reports `storage.provider: "tmp-ephemeral"` (`persistentAcrossRestarts: false`), meaning Vercel still requires setting `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` (and redeploying) followed by a post-redeploy cross-device smoke test on Vercel.
 
 ---
 
 ## Known Limitations
 
+- **Vercel Environment Variables Pending for Production:** While the application supports Supabase cloud durability and passed local-server Supabase E2E checks, the current live deployment at `https://frame-forge-ai-delta.vercel.app/` reports `/tmp` ephemeral storage until Supabase credentials are configured and redeployed on Vercel.
 - **Single Active Studio Project:** Currently stores and queries one studio workspace (`default-studio-project`) without multi-project switching.
 - **No End-User Authentication:** There is no login/account system; access security relies on keeping `SUPABASE_SERVICE_ROLE_KEY` strictly server-side with RLS blocking direct anonymous/authenticated Supabase client queries.
 - **No Built-In Image/Video Rendering:** FrameForge AI generates continuity-locked image and video prompts and audits externally generated frames rather than rendering frames inside the app.
@@ -206,9 +233,11 @@ Verified locally against a live connected Supabase project (`NODE_ENV=production
 
 ## Future Roadmap
 
-- End-user authentication (Supabase Auth) and multi-project workspace management scoped per user in RLS policies.
-- Automated Vitest + Playwright CI suite covering API routes, adapter parity, and UI persistence flows.
-- Direct image/video generation and one-click inpainting workflows driven by `Correction-Only Prompt` outputs.
+- Add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `FRAMEFORGE_STORAGE_PROVIDER=supabase` to Vercel Production and complete live cross-device cloud verification on `https://frame-forge-ai-delta.vercel.app/`.
+- Capture and commit UI screenshots under `docs/screenshots/` for the **Application Preview** section.
+- Add end-user authentication (Supabase Auth) and multi-project workspace management scoped per user in RLS policies.
+- Add an automated Vitest + Playwright CI suite covering API contracts, storage adapters, and UI persistence flows.
+- Explore direct image/video generation and one-click inpainting handoff driven by `Correction-Only Prompt` outputs.
 
 ---
 

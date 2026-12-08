@@ -7,11 +7,13 @@ import {
   ImagePlus,
   Loader2,
   MapPin,
+  Maximize2,
   Palette,
   Save,
   Trash2,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
+import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
@@ -54,6 +56,7 @@ export function VisualStyleEnvironmentPanel({
   const [savingStyle, setSavingStyle] = useState(false);
   const [savingEnv, setSavingEnv] = useState(false);
   const [uploadingEnvImg, setUploadingEnvImg] = useState(false);
+  const [isEnvPreviewOpen, setIsEnvPreviewOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -388,12 +391,22 @@ export function VisualStyleEnvironmentPanel({
               />
               <div className="flex flex-wrap items-center gap-3 rounded-lg border border-white/[0.06] bg-[#111117] p-2.5">
                 {envDraft.referenceImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={envDraft.referenceImageUrl}
-                    alt={envDraft.locationName}
-                    className="h-14 w-20 rounded object-cover"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setIsEnvPreviewOpen(true)}
+                    aria-label={`Inspect full environment reference for ${envDraft.locationName}`}
+                    className="group relative flex h-16 w-24 shrink-0 cursor-zoom-in items-center justify-center rounded border border-white/10 bg-[#09090D] p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={envDraft.referenceImageUrl}
+                      alt={envDraft.locationName}
+                      className="block h-auto max-h-full w-auto max-w-full rounded object-contain object-center"
+                    />
+                    <span className="absolute bottom-1 right-1 rounded bg-black/75 p-0.5 text-zinc-200 opacity-0 transition-opacity group-hover:opacity-100">
+                      <Maximize2 className="h-2.5 w-2.5" aria-hidden="true" />
+                    </span>
+                  </button>
                 ) : (
                   <div className="flex h-14 w-20 items-center justify-center rounded border border-dashed border-white/15 bg-[#09090D] text-zinc-500">
                     <ImagePlus className="h-4 w-4" />
@@ -506,6 +519,15 @@ export function VisualStyleEnvironmentPanel({
           )}
         </div>
       </div>
+
+      <ImageLightbox
+        isOpen={isEnvPreviewOpen}
+        src={envDraft?.referenceImageUrl ?? null}
+        alt={`${envDraft?.locationName ?? "Environment"} reference board`}
+        title={`${envDraft?.locationName ?? "Environment"} — Reference Board`}
+        subtitle="Uncropped original uploaded environment image"
+        onClose={() => setIsEnvPreviewOpen(false)}
+      />
     </Card>
   );
 }

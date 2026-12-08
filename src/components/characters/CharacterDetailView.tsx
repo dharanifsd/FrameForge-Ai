@@ -14,6 +14,7 @@ import {
   Film,
   ImagePlus,
   Loader2,
+  Maximize2,
   Plus,
   RefreshCw,
   Save,
@@ -27,6 +28,7 @@ import { StatusBadge } from "@/components/characters/StatusBadge";
 import { useProject } from "@/components/providers/ProjectProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
@@ -96,6 +98,7 @@ export function CharacterDetailView() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -585,17 +588,33 @@ export function CharacterDetailView() {
               aria-label="Upload character reference image"
             />
 
-            <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.08] bg-[#09090D]">
+            <div className="mt-4 flex w-full items-center justify-center overflow-visible rounded-xl border border-white/[0.08] bg-[#09090D] p-3">
               {character.referenceImageUrl ? (
-                <div className="relative aspect-[4/5] w-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={character.referenceImageUrl}
-                    alt={`${character.name} reference preview`}
-                    className="h-full w-full object-cover"
-                  />
+                <div className="group relative flex min-h-[260px] w-full items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setIsPreviewExpanded(true)}
+                    aria-label={`Inspect full ${character.name} reference image`}
+                    className="flex w-full cursor-zoom-in items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={character.referenceImageUrl}
+                      alt={`${character.name} reference preview`}
+                      className="block h-auto max-h-[600px] w-auto max-w-full rounded-lg object-contain object-center"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsPreviewExpanded(true)}
+                    aria-label="Expand reference image"
+                    className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#111117]/90 px-2 py-1 text-[11px] font-medium text-zinc-200 shadow-sm backdrop-blur-xs transition-colors hover:border-[#8B5CF6]/50 hover:text-white"
+                  >
+                    <Maximize2 className="h-3 w-3 text-[#A78BFA]" aria-hidden="true" />
+                    <span>Expand</span>
+                  </button>
                   {(isUploading || isAnalyzing) && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 backdrop-blur-xs">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-black/70 backdrop-blur-xs">
                       <Loader2 className="h-7 w-7 animate-spin text-[#A78BFA]" />
                       <p className="mt-2 text-xs font-medium text-white">
                         {isUploading
@@ -1291,6 +1310,15 @@ export function CharacterDetailView() {
           </Card>
         </div>
       </div>
+
+      <ImageLightbox
+        isOpen={isPreviewExpanded}
+        src={character.referenceImageUrl ?? null}
+        alt={`${character.name} full reference sheet`}
+        title={`${character.name} — Canonical Reference Sheet`}
+        subtitle="Uncropped original uploaded visual reference"
+        onClose={() => setIsPreviewExpanded(false)}
+      />
     </div>
   );
 }

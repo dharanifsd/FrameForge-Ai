@@ -9,6 +9,7 @@ import {
   History,
   ImagePlus,
   Loader2,
+  Maximize2,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -18,6 +19,7 @@ import { ContinuityReportView } from "@/components/continuity/ContinuityReportVi
 import { useProject } from "@/components/providers/ProjectProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
@@ -67,6 +69,12 @@ export function ContinuityWorkspace() {
     "generated" | "character" | "environment" | null
   >(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string;
+    alt: string;
+    title: string;
+    subtitle?: string;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -510,12 +518,26 @@ export function ContinuityWorkspace() {
 
               {activeCharacter?.referenceImageUrl ? (
                 <div className="mt-2.5 flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={activeCharacter.referenceImageUrl}
-                    alt={`${activeCharacter.name} reference`}
-                    className="h-16 w-16 shrink-0 rounded-lg border border-white/10 object-cover"
-                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxImage({
+                        src: activeCharacter.referenceImageUrl!,
+                        alt: `${activeCharacter.name} reference`,
+                        title: `${activeCharacter.name} — Canonical Reference`,
+                        subtitle: "Uncropped canonical character reference image",
+                      })
+                    }
+                    aria-label={`Inspect full reference for ${activeCharacter.name}`}
+                    className="group relative flex h-16 w-20 shrink-0 cursor-zoom-in items-center justify-center rounded-lg border border-white/10 bg-[#09090D] p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeCharacter.referenceImageUrl}
+                      alt={`${activeCharacter.name} reference`}
+                      className="block h-auto max-h-full w-auto max-w-full rounded object-contain object-center"
+                    />
+                  </button>
                   <p className="line-clamp-3 text-[11px] leading-relaxed text-zinc-400">
                     {activeCharacter.visualIdentity.overallDescription}
                   </p>
@@ -569,12 +591,26 @@ export function ContinuityWorkspace() {
 
               {activeEnvironment?.referenceImageUrl ? (
                 <div className="mt-2.5 flex items-center gap-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={activeEnvironment.referenceImageUrl}
-                    alt={activeEnvironment.locationName}
-                    className="h-14 w-20 shrink-0 rounded-lg border border-white/10 object-cover"
-                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxImage({
+                        src: activeEnvironment.referenceImageUrl!,
+                        alt: activeEnvironment.locationName,
+                        title: `${activeEnvironment.locationName} — Environment Reference`,
+                        subtitle: "Uncropped environment reference image",
+                      })
+                    }
+                    aria-label={`Inspect full environment reference for ${activeEnvironment.locationName}`}
+                    className="flex h-16 w-24 shrink-0 cursor-zoom-in items-center justify-center rounded-lg border border-white/10 bg-[#09090D] p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={activeEnvironment.referenceImageUrl}
+                      alt={activeEnvironment.locationName}
+                      className="block h-auto max-h-full w-auto max-w-full rounded object-contain object-center"
+                    />
+                  </button>
                   <div className="text-[11px] text-zinc-400">
                     <p className="font-medium text-zinc-200">
                       {activeEnvironment.locationName}
@@ -633,15 +669,45 @@ export function ContinuityWorkspace() {
               </div>
 
               {generatedFrameUrl ? (
-                <div className="relative mt-3 overflow-hidden rounded-lg border border-white/10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={generatedFrameUrl}
-                    alt="Uploaded generated frame"
-                    className="aspect-[16/10] w-full object-cover"
-                  />
+                <div className="relative mt-3 flex min-h-[180px] w-full items-center justify-center rounded-lg border border-white/10 bg-[#09090D] p-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxImage({
+                        src: generatedFrameUrl,
+                        alt: "Uploaded generated frame",
+                        title: "Generated Cinematic Frame",
+                        subtitle: "Uncropped uploaded frame for audit",
+                      })
+                    }
+                    aria-label="Inspect full generated frame"
+                    className="flex w-full cursor-zoom-in items-center justify-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={generatedFrameUrl}
+                      alt="Uploaded generated frame"
+                      className="block h-auto max-h-[380px] w-auto max-w-full rounded object-contain object-center"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxImage({
+                        src: generatedFrameUrl,
+                        alt: "Uploaded generated frame",
+                        title: "Generated Cinematic Frame",
+                        subtitle: "Uncropped uploaded frame for audit",
+                      })
+                    }
+                    aria-label="Expand generated frame"
+                    className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-[#111117]/90 px-2 py-1 text-[11px] font-medium text-zinc-200 hover:border-[#8B5CF6]/50 hover:text-white"
+                  >
+                    <Maximize2 className="h-3 w-3 text-[#A78BFA]" aria-hidden="true" />
+                    <span>Expand</span>
+                  </button>
                   {uploadingTarget === "generated" && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+                    <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/70">
                       <Loader2 className="h-6 w-6 animate-spin text-[#A78BFA]" />
                     </div>
                   )}
@@ -735,7 +801,7 @@ export function ContinuityWorkspace() {
                         <img
                           src={rep.generatedFrameImageUrl}
                           alt={`Audit ${rep.id} thumbnail`}
-                          className="h-11 w-14 shrink-0 rounded border border-white/10 bg-[#09090D] object-cover"
+                          className="h-11 w-14 shrink-0 rounded border border-white/10 bg-[#09090D] p-0.5 object-contain"
                         />
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -813,6 +879,15 @@ export function ContinuityWorkspace() {
           )}
         </div>
       </div>
+
+      <ImageLightbox
+        isOpen={Boolean(lightboxImage)}
+        src={lightboxImage?.src ?? null}
+        alt={lightboxImage?.alt ?? "Reference image"}
+        title={lightboxImage?.title}
+        subtitle={lightboxImage?.subtitle}
+        onClose={() => setLightboxImage(null)}
+      />
     </div>
   );
 }
